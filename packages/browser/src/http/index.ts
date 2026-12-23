@@ -47,6 +47,12 @@ function normalizeBody(body: unknown): XMLHttpRequestBodyInit {
     return body.readAsBrowserBlob()
   }
 
+  // 字符串请求体（如 V1 mkfile 的 ctx 列表）需原样发送，不能 JSON.stringify，
+  // 否则会额外添加首尾双引号并转义内部引号/反斜杠，导致服务端 701 invalid context
+  if (typeof body === 'string') {
+    return body
+  }
+
   return JSON.stringify(body)
 }
 
